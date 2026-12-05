@@ -1,16 +1,16 @@
-﻿# Checkmk Add-on Suite â€” Rust Edition (`cmk-noc` & `cmk-exporter`)
+﻿# Checkmk Add-on Suite — Rust Edition (`cmk-noc` & `cmk-exporter`)
 
-Implementasi **Full-Rust berkinerja tinggi dan super hemat memori (~15 MB RAM)** yang menggabungkan **2 project produksi** untuk ekosistem **Checkmk Monitoring (Raw / Community & Enterprise v2.2â€“v2.5+)**:
+Implementasi **Full-Rust berkinerja tinggi dan super hemat memori (~15 MB RAM)** yang menggabungkan **2 project produksi** untuk ekosistem **Checkmk Monitoring (Raw / Community & Enterprise v2.2–v2.5+)**:
 
-1. **`crates/cmk-noc` â€” Checkmk NOC Command Center (`Axum` Single-Binary Server, Port `3010`)**
+1. **`crates/cmk-noc` — Checkmk NOC Command Center (`Axum` Single-Binary Server, Port `3010`)**
    Web server operasional *real-time* yang dikemas dalam **1 binary Rust tunggal** (antarmuka web sudah di-*embed* langsung di dalam binary tanpa butuh Node.js):
-   - **Banner `Kesehatan Global Seluruh Device` Cerdas (`INFRA` vs `ENDPOINT`):** Membedakan otomatis perangkat **Jaringan / Infrastruktur 24x7** (**MikroTik, Router Ruijie/Reyee, AP UniFi/Ruijie/Omada, Switch Manage, Switch PoE, Firewall, Server**) dengan perangkat **Client Endpoint** (**PC, Laptop, PDA**). PC/Laptop/PDA yang dimatikan tidak memicu status Kritis Global kecuali pada service perangkat keras permanen **`Health_Battery`** dan **`Storage_Health`** (`Health_Storage`), sedangkan perangkat Jaringan 24x7 yang `DOWN` atau `CRITICAL` langsung memicu alarm merah **`KRITIS â€” JARINGAN DOWN`**.
-   - **Koneksi Hybrid Super Cepat (`~15â€“39ms`):** Memadukan *HTTP Keep-Alive Connection Pool* (`TCP_NODELAY`) dengan jalur cepat **Rust Livestatus C++ Socket Bridge** untuk penarikan ribuan *service* secara instan, sambil tetap menggunakan **Checkmk REST API v1.0** untuk **One-Click Acknowledge**.
+   - **Banner `Kesehatan Global Seluruh Device` Cerdas (`INFRA` vs `ENDPOINT`):** Membedakan otomatis perangkat **Jaringan / Infrastruktur 24x7** (**MikroTik, Router Ruijie/Reyee, AP UniFi/Ruijie/Omada, Switch Manage, Switch PoE, Firewall, Server**) dengan perangkat **Client Endpoint** (**PC, Laptop, PDA**). PC/Laptop/PDA yang dimatikan tidak memicu status Kritis Global kecuali pada service perangkat keras permanen **`Health_Battery`** dan **`Storage_Health`** (`Health_Storage`), sedangkan perangkat Jaringan 24x7 yang `DOWN` atau `CRITICAL` langsung memicu alarm merah **`KRITIS — JARINGAN DOWN`**.
+   - **Koneksi Hybrid Super Cepat (`~15–39ms`):** Memadukan *HTTP Keep-Alive Connection Pool* (`TCP_NODELAY`) dengan jalur cepat **Rust Livestatus C++ Socket Bridge** untuk penarikan ribuan *service* secara instan, sambil tetap menggunakan **Checkmk REST API v1.0** untuk **One-Click Acknowledge**.
    - **Kartu Host 5 Kolom Ringkas & Panel Kontak User/PIC (`Cardbook`):** Menampilkan **Device UP** di urutan teratas (`Critical` -> `Warning` -> `Normal`), lengkap dengan editor **Email & No. WhatsApp tiap User/PIC, IT Ops, & Atasan** langsung di popup detail kartu host beserta tombol aksi cepat **Kirim via Server**, **Email via Laptop (`mailto:`)**, dan **WA via Laptop (`wa.me`)**.
    - **Pilihan Tema `Standar` (Terang) & `Dark` (Calm Slate) + `Wallboard Mode`:** Nyaman untuk pemantauan NOC 24/7.
-   - **Penjadwalan Jam Harian per Peran & Eskalasi Multi-Kanal:** *Background worker* asinkron (`Tokio` + `DashMap`) mendukung **Jadwal Jam Harian terpisah** untuk **NOC / IT Ops**, **User / PIC**, dan **Atasan** (akurat zona waktu `WIB/WITA/WIT` dengan *Smart Digest* anti-spam & opsi hari kerja Seninâ€“Jumat), maupun mode *Real-Time Cooldown*, melalui **SMTP Email (`lettre`)**, **WhatsApp Webhook**, dan **Telegram Bot**.
+   - **Penjadwalan Jam Harian per Peran & Eskalasi Multi-Kanal:** *Background worker* asinkron (`Tokio` + `DashMap`) mendukung **Jadwal Jam Harian terpisah** untuk **NOC / IT Ops**, **User / PIC**, dan **Atasan** (akurat zona waktu `WIB/WITA/WIT` dengan *Smart Digest* bahasa Indonesia ramah pengguna & opsi hari kerja Senin–Jumat), maupun mode *Real-Time Cooldown*, melalui **SMTP Email (`lettre`)**, **WhatsApp Webhook**, dan **Telegram Bot**.
 
-2. **`crates/cmk-exporter` â€” Checkmk Historical Excel (`.xlsx`) & RRD Exporter (`musl` Static Binary CGI)**
+2. **`crates/cmk-exporter` — Checkmk Historical Excel (`.xlsx`) & RRD Exporter (`musl` Static Binary CGI)**
    Mesin CGI berkecepatan tinggi yang ditulis **100% menggunakan Rust Standard Library murni (*zero external crate*)** dan dikompilasi menjadi *static binary* (`x86_64-unknown-linux-musl` < 1 MB):
    - Berjalan langsung di dalam Apache CGI OMD Checkmk (`/<site>/cmk_excel`) **tanpa instalasi paket apa pun** dan kebal terhadap perubahan versi Python bawaan Checkmk.
    - Membaca **Unix Socket Livestatus** (`fixed16`) dan arsip **`rrdtool`**, lalu merakit **7 cakupan laporan** ke dalam workbook **`.xlsx` OOXML hingga 9 sheet detail** (*Ringkasan Eksekutif, Status Service Live, Detail Metrik & PerfData, SLA Availability, Log Historis Alert, Statistik Metrik RRD, Data Grafik Time-Series, Matriks Perbandingan Loss/Latency, & hingga 8 Grafik Garis Native Microsoft Excel `LineChart`*), dengan sel metrik otomatis dikosongkan saat perangkat sedang *offline*.
@@ -32,12 +32,12 @@ flowchart TB
     subgraph NOC_Container["Container: checkmk-noc-rust (Debian Slim Non-Root, ~15MB RAM)"]
         AXUM["cmk-noc Binary (Rust + Axum + Tokio)<br/>Embedded UI + REST Proxy + Rate Limiter"]
         PERF["Rust Perfdata & SMART Parser<br/>CPU, RAM, NVMe/SSD/HDD %, RTT"]
-        WORKER["Tokio Alert Escalation Worker<br/>DashMap Cooldown & Supervisor Escalation"]
+        WORKER["Tokio Alert Escalation & Schedule Worker<br/>Jadwal Jam Harian (NOC / User / Atasan) & Digest"]
         DATA[("Volume /app/data<br/>cmk-connection.json & noc-settings.json")]
     end
 
     subgraph CMK_Container["Server / Container Checkmk (OMD Site)"]
-        CGI_BIN["index.cgi (Rust Static musl Binary)<br/>cmk_excel_exporter â€” Zero External Crate"]
+        CGI_BIN["index.cgi (Rust Static musl Binary)<br/>cmk_excel_exporter — Zero External Crate"]
         MENU_PY["Menu Hook Tipis (~120 baris)<br/>cmk_addon_menu.py"]
         REST["Checkmk REST API v1.0"]
         SOCK[("Livestatus Unix Socket<br/>tmp/run/live")]
@@ -83,35 +83,35 @@ flowchart TB
 ## Struktur Direktori Cargo Workspace
 
 ```text
-checkmk-addon-rust/
-â”œâ”€â”€ Cargo.toml                        # Konfigurasi Cargo Workspace & profil rilis ukuran mikro (LTO + strip)
-â”œâ”€â”€ crates/
-â”‚   â”œâ”€â”€ cmk-noc/                      # [PROJECT 1] Server NOC Command Center (Rust Axum)
-â”‚   â”‚   â”œâ”€â”€ Cargo.toml
-â”‚   â”‚   â””â”€â”€ src/
-â”‚   â”‚       â”œâ”€â”€ main.rs               # Router HTTP Axum, Rate Limiter, Security Headers, /api/healthz
-â”‚   â”‚       â”œâ”€â”€ types.rs              # Kontrak data Host, Service, Telemetry, Alert, & Pengaturan
-â”‚   â”‚       â”œâ”€â”€ perfdata.rs           # Parser perf_data & pengaya CPU, RAM, SSD/HDD Health, RTT (+ Unit Test)
-â”‚   â”‚       â”œâ”€â”€ cmk_client.rs         # Klien REST API v1.0 Checkmk, Livestatus Bridge, & Cache RwLock
-â”‚   â”‚       â”œâ”€â”€ store.rs              # Penyimpanan JSON atomik (.tmp + rename) di /app/data
-â”‚   â”‚       â”œâ”€â”€ notifier.rs           # Pengirim SMTP (lettre), Telegram HTML, & WhatsApp Webhook
-â”‚   â”‚       â”œâ”€â”€ alert_worker.rs       # Background worker eskalasi berjenjang & auto-reset pemulihan
-â”‚   â”‚       â”œâ”€â”€ mock_data.rs          # Generator simulasi NOC realistis
-â”‚   â”‚       â””â”€â”€ ui.html               # Antarmuka Web NOC tersemat (Mode Standar/Dark, Global Health, Cards)
-â”‚   â””â”€â”€ cmk-exporter/                 # [PROJECT 2] Checkmk CGI Excel (.xlsx) & RRD Exporter (Pure Rust std)
-â”‚       â”œâ”€â”€ Cargo.toml
-â”‚       â””â”€â”€ src/
-â”‚           â”œâ”€â”€ main.rs               # Router Apache CGI (Portal, Catalog, Compare JSON, .xlsx/.csv Download)
-â”‚           â”œâ”€â”€ livestatus.rs         # Klien Unix Socket Livestatus fixed16 & parser tabel JSON 2D (+ Unit Test)
-â”‚           â”œâ”€â”€ rrd.rs                # Pembaca metadata XML PNP4Nagios, rrdtool fetch, & detektor Packet Loss
-â”‚           â”œâ”€â”€ xlsx.rs               # Generator PKZIP CRC-32, OOXML Workbook, & Native Excel LineChart (+ Unit Test)
-â”‚           â””â”€â”€ portal.html           # Portal Web Interaktif (14 Preset Waktu 5m-4y & Kanvas Grafik Loss)
-â”œâ”€â”€ checkmk-addon/
-â”‚   â”œâ”€â”€ cmk_addon_menu.py             # Hook pendaftaran menu Export > Data & 2 Ikon Sidebar Kiri Checkmk
-â”‚   â””â”€â”€ install_cmk_rust.sh           # Installer binary statis Rust CGI ke dalam OMD Site Checkmk
-â”œâ”€â”€ Dockerfile                        # Multi-stage builder (membangun cmk-noc + bundel statis musl /opt/cmk-addon)
-â”œâ”€â”€ docker-compose.yml                # Orkestrasi container checkmk-noc-rust
-â””â”€â”€ .env.example                      # Contoh variabel lingkungan
+AddOn-CheckMK/
+├── Cargo.toml                        # Konfigurasi Cargo Workspace & profil rilis ukuran mikro (LTO + strip)
+├── crates/
+│   ├── cmk-noc/                      # [PROJECT 1] Server NOC Command Center (Rust Axum)
+│   │   ├── Cargo.toml
+│   │   └── src/
+│   │       ├── main.rs               # Router HTTP Axum, Rate Limiter, Security Headers, /api/healthz
+│   │       ├── types.rs              # Kontrak data Host, Service, Telemetry, Alert, & Pengaturan
+│   │       ├── perfdata.rs           # Parser perf_data & pengaya CPU, RAM, SSD/HDD Health, RTT (+ Unit Test)
+│   │       ├── cmk_client.rs         # Klien REST API v1.0 Checkmk, Livestatus Bridge, & Cache RwLock
+│   │       ├── store.rs              # Penyimpanan JSON atomik (.tmp + rename) di /app/data
+│   │       ├── notifier.rs           # Pengirim SMTP (lettre), Telegram HTML, WA Webhook, & Formatter Digest
+│   │       ├── alert_worker.rs       # Background worker jadwal jam harian (NOC/User/Atasan) & eskalasi
+│   │       ├── mock_data.rs          # Generator simulasi NOC & evaluasi Kesehatan Global
+│   │       └── ui.html               # Antarmuka Web NOC tersemat (Mode Standar/Dark, Cardbook Kontak, Settings)
+│   └── cmk-exporter/                 # [PROJECT 2] Checkmk CGI Excel (.xlsx) & RRD Exporter (Pure Rust std)
+│       ├── Cargo.toml
+│       └── src/
+│           ├── main.rs               # Router Apache CGI (Portal, Catalog, Compare JSON, .xlsx/.csv Download)
+│           ├── livestatus.rs         # Klien Unix Socket Livestatus fixed16 & parser tabel JSON 2D (+ Unit Test)
+│           ├── rrd.rs                # Pembaca metadata XML PNP4Nagios, rrdtool fetch, & detektor Packet Loss
+│           ├── xlsx.rs               # Generator PKZIP CRC-32, OOXML Workbook, & Native Excel LineChart (+ Unit Test)
+│           └── portal.html           # Portal Web Interaktif (14 Preset Waktu 5m-4y & Kanvas Grafik Loss)
+├── checkmk-addon/
+│   ├── cmk_addon_menu.py             # Hook pendaftaran menu Export > Data & 2 Ikon Sidebar Kiri Checkmk
+│   └── install_cmk_rust.sh           # Installer binary statis Rust CGI ke dalam OMD Site Checkmk
+├── Dockerfile                        # Multi-stage builder (membangun cmk-noc + bundel statis musl /opt/cmk-addon)
+├── docker-compose.yml                # Orkestrasi container checkmk-noc-rust
+└── .env.example                      # Contoh variabel lingkungan
 ```
 
 ---
@@ -146,7 +146,7 @@ docker exec -u root checkmk bash /tmp/cmk-rust-addon/install_cmk_rust.sh cmk
 
 *(Opsional: Jika container NOC berjalan di IP berbeda dari Checkmk, tambahkan URL-nya di akhir perintah, misal: `... install_cmk_rust.sh cmk http://10.10.1.50:3010`).*
 
-Tekan **`Ctrl + F5`** di browser Checkmk Andaâ€”ikon **Excel Exporter** dan **NOC Command Center** langsung aktif di bilah kiri Checkmk!
+Tekan **`Ctrl + F5`** di browser Checkmk Anda — ikon **Excel Exporter** dan **NOC Command Center** langsung aktif di bilah kiri Checkmk!
 
 ---
 
